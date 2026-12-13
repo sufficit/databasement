@@ -13,6 +13,8 @@
         "ext-ftp": "*",
         "ext-mongodb": "*",
         "ext-pdo": "*",
+        "azure-oss/storage-blob": "^2.3.1",
+        "azure-oss/storage-blob-flysystem": "^2.2.2",
         "blade-ui-kit/blade-icons": "^1.8",
         "codeat3/blade-devicons": "^1.8",
         "davidhsianturi/blade-bootstrap-icons": "^2.2",
@@ -31,7 +33,6 @@
         "laravel/socialite": "^5.24",
         "laravel/tinker": "^3.0",
         "league/flysystem-aws-s3-v3": "^3.0",
-        "league/flysystem-azure-blob-storage": "^3.0",
         "league/flysystem-ftp": "^3.31",
         "league/flysystem-sftp-v3": "^3.31",
         "livewire/livewire": "^4.0",
@@ -103,9 +104,6 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
-        },
-        "audit": {
-            "ignore": ["PKSA-365x-2zjk-pt47"]
         }
     },
     "minimum-stability": "stable",

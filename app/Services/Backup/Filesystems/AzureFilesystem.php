@@ -2,9 +2,9 @@
 
 namespace App\Services\Backup\Filesystems;
 
-use League\Flysystem\AzureBlobStorage\AzureBlobStorageAdapter;
+use AzureOss\Storage\Blob\BlobServiceClient;
+use AzureOss\Storage\BlobFlysystem\AzureBlobStorageAdapter;
 use League\Flysystem\Filesystem;
-use MicrosoftAzure\Storage\Blob\BlobRestProxy;
 
 class AzureFilesystem implements FilesystemInterface
 {
@@ -14,16 +14,17 @@ class AzureFilesystem implements FilesystemInterface
     }
 
     /**
-     * @param  array{account_name: string, account_key: string, container: string, prefix?: string, endpoint_suffix?: string, root?: string}  $config
+     * @param  array{account_name: string, account_key: string, container: string, prefix?: string, endpoint_suffix?: string, endpoint?: string, root?: string}  $config
      */
     public function get(array $config): Filesystem
     {
-        $client = BlobRestProxy::createBlobService($this->buildConnectionString($config));
+        $container = BlobServiceClient::fromConnectionString($this->buildConnectionString($config))
+            ->getContainerClient($config['container']);
 
         // Support both 'root' (from config/backup.php) and 'prefix' (from Volume database)
         $prefix = $config['root'] ?? $config['prefix'] ?? '';
 
-        return new Filesystem(new AzureBlobStorageAdapter($client, $config['container'], $prefix));
+        return new Filesystem(new AzureBlobStorageAdapter($container, $prefix));
     }
 
     /**

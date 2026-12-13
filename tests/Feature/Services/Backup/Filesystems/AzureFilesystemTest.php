@@ -92,13 +92,25 @@ test('get builds a Flysystem filesystem when a custom endpoint is set', function
     expect($filesystem)->toBeInstanceOf(Filesystem::class);
 });
 
-test('get accepts the root key as an alias for prefix', function () {
+test('Azure keeps the endpoint, container and path when signing a snapshot URL', function (array $settings, string $expected) {
     $filesystem = (new AzureFilesystem)->get([
         'account_name' => 'myaccount',
         'account_key' => base64_encode('secret'),
         'container' => 'backups',
-        'root' => 'from-backup-config/',
+        ...$settings,
     ]);
 
-    expect($filesystem)->toBeInstanceOf(Filesystem::class);
-});
+    $url = $filesystem->temporaryUrl('snapshot.sql', now()->addMinutes(5));
+
+    expect(explode('?', $url, 2)[0])->toBe($expected);
+})->with([
+    'default endpoint' => [[], 'https://myaccount.blob.core.windows.net/backups/snapshot.sql'],
+    'sovereign cloud with prefix' => [
+        ['endpoint_suffix' => 'core.usgovcloudapi.net', 'prefix' => 'production/'],
+        'https://myaccount.blob.core.usgovcloudapi.net/backups/production/snapshot.sql',
+    ],
+    'custom endpoint with root overriding prefix' => [
+        ['endpoint' => 'http://azurite:10000/myaccount', 'root' => 'custom/', 'prefix' => 'ignored/'],
+        'http://azurite:10000/myaccount/backups/custom/snapshot.sql',
+    ],
+]);
